@@ -1,0 +1,136 @@
+POLICY_VERSION=2
+
+quota memory audit 16777216
+quota memory query 1048576
+quota audit[1] allowed=0 denied=1024 unmatched=1024
+
+string_group GSysEnv.Path.BinDirsAny /\(usr\)/\(local\)/bin/\*
+string_group GSysEnv.Path.BinDirsAny /\(usr\)/\(local\)/sbin/\*
+
+string_group Config.SysEnv.ShellsAvailable /\{\*\}/sh
+string_group Config.SysEnv.ShellsAvailable /\{\*\}/bash
+
+
+string_group DomG test
+
+0 acl use_kernel_module
+    audit 1
+    10000 allow
+
+0 acl use_map_low
+    audit 1
+    1 deny
+    
+0 acl modify_policy
+    audit 1
+    1 deny task.uid!=0
+    1 deny task.euid!=0
+    100 allow task.exe="/usr/bin/caitsith-loadpolicy"
+    100 allow task.exe="/usr/bin/caitsith-queryd"
+    10000 allow
+
+
+0 acl map_anon prot=prot_write prot=prot_exec
+    audit 1
+    1 deny
+
+0 acl execute task.uid!=0
+    audit 1
+    1 allow
+
+    10 deny path.parent.uid=task.uid path.parent.perm=owner_write
+    10 deny path.parent.perm=others_write path.parent.perm=sticky path.uid=task.uid
+
+    10 deny path.perm=owner_write path.owner!=0
+    10 deny path.perm=group_write path.group!=0
+
+    100 allow
+
+
+1000 acl execute exec=@Config.SysEnv.ShellsAvailable
+    audit 1
+    100 allow path=@GSysEnv.Path.BinDirsAny trans="DSys.Shell" task.uid!=0 path.xattr["user.shell"]="allow"
+    100 allow path=@GSysEnv.Path.BinDirsAny trans="DSys.Shell" task.uid=0 
+    1000 deny
+
+10000 acl execute
+    audit 0
+    10 allow path="/usr/bin/kmod" trans="/usr/bin/kmod"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/udevd" trans="/usr/bin/udevd"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/usr/bin/busybox" trans="/usr/bin/busybox"
+    10 allow path="/etc/init.d/user" trans="/etc/init.d/user"
+    10 allow path="/etc/init.d/fsck" trans="/etc/init.d/fsck"
+    10 allow path="/etc/init.d/hostname" trans="/etc/init.d/hostname"
+    10 allow path="/etc/init.d/hwclock" trans="/etc/init.d/hwclock"
+    10 allow path="/etc/init.d/hwdrivers" trans="/etc/init.d/hwdrivers"
+    10 allow path="/etc/init.d/killprocs" trans="/etc/init.d/killprocs"
+    10 allow path="/etc/init.d/local" trans="/etc/init.d/local"
+    10 allow path="/etc/init.d/localmount" trans="/etc/init.d/localmount"
+    10 allow path="/etc/init.d/loopback" trans="/etc/init.d/loopback"
+    10 allow path="/etc/init.d/machine-id" trans="/etc/init.d/machine-id"
+    10 allow path="/etc/init.d/modloop" trans="/etc/init.d/modloop"
+    10 allow path="/etc/init.d/modules" trans="/etc/init.d/modules"
+    10 allow path="/etc/init.d/mount-ro" trans="/etc/init.d/mount-ro"
+    10 allow path="/etc/init.d/mtab" trans="/etc/init.d/mtab"
+    10 allow path="/etc/init.d/net-online" trans="/etc/init.d/net-online"
+    10 allow path="/etc/init.d/netmount" trans="/etc/init.d/netmount"
+    10 allow path="/etc/init.d/networking" trans="/etc/init.d/networking"
+    10 allow path="/etc/init.d/numlock" trans="/etc/init.d/numlock"
+    10 allow path="/etc/init.d/osclock" trans="/etc/init.d/osclock"
+    10 allow path="/etc/init.d/procfs" trans="/etc/init.d/procfs"
+    10 allow path="/etc/init.d/root" trans="/etc/init.d/root"
+    10 allow path="/etc/init.d/runsvdir" trans="/etc/init.d/runsvdir"
+    10 allow path="/etc/init.d/s6-svscan" trans="/etc/init.d/s6-svscan"
+    10 allow path="/etc/init.d/save-keymaps" trans="/etc/init.d/save-keymaps"
+    10 allow path="/etc/init.d/save-termencoding" trans="/etc/init.d/save-termencoding"
+    10 allow path="/etc/init.d/savecache" trans="/etc/init.d/savecache"
+    10 allow path="/etc/init.d/seedrng" trans="/etc/init.d/seedrng"
+    10 allow path="/etc/init.d/staticroute" trans="/etc/init.d/staticroute"
+    10 allow path="/etc/init.d/swap" trans="/etc/init.d/swap"
+    10 allow path="/etc/init.d/swclock" trans="/etc/init.d/swclock"
+    10 allow path="/etc/init.d/sysctl" trans="/etc/init.d/sysctl"
+    10 allow path="/etc/init.d/sysfs" trans="/etc/init.d/sysfs"
+    10 allow path="/etc/init.d/sysfsconf" trans="/etc/init.d/sysfsconf"
+    10 allow path="/etc/init.d/termencoding" trans="/etc/init.d/termencoding"
+    10 allow path="/etc/init.d/mdev" trans="/etc/init.d/mdev"
+    10 allow path="/etc/init.d/capsudo-local" trans="/etc/init.d/capsudo-local"
+    10 allow path="/etc/init.d/logbookd" trans="/etc/init.d/logbookd"
+    10 allow path="/etc/init.d/cpupower" trans="/etc/init.d/cpupower"
+    10 allow path="/etc/init.d/acpid" trans="/etc/init.d/acpid"
+    10 allow path="/etc/init.d/crond" trans="/etc/init.d/crond"
+    10 allow path="/etc/init.d/klogd" trans="/etc/init.d/klogd"
+    10 allow path="/etc/init.d/loadkmap" trans="/etc/init.d/loadkmap"
+    10 allow path="/etc/init.d/ntpd" trans="/etc/init.d/ntpd"
+    10 allow path="/etc/init.d/rdate" trans="/etc/init.d/rdate"
+    10 allow path="/etc/init.d/syslog" trans="/etc/init.d/syslog"
+    10 allow path="/etc/init.d/watchdog" trans="/etc/init.d/watchdog"
+    10 allow path="/etc/init.d/dmcrypt" trans="/etc/init.d/dmcrypt"
+    10 allow path="/etc/init.d/lvm" trans="/etc/init.d/lvm"
+    10 allow path="/etc/init.d/rsyncd" trans="/etc/init.d/rsyncd"
+    10 allow path="/etc/init.d/loadkeys" trans="/etc/init.d/loadkeys"
+    10 allow path="/etc/init.d/udev" trans="/etc/init.d/udev"
+    10 allow path="/etc/init.d/udev-settle" trans="/etc/init.d/udev-settle"
+    10 allow path="/etc/init.d/udev-trigger" trans="/etc/init.d/udev-trigger"
+    10 allow path="/etc/init.d/udev-postmount" trans="/etc/init.d/udev-postmount"
+    10 allow path="/etc/init.d/net.lo" trans="/etc/init.d/net.lo"
+    10 allow path="/etc/init.d/wpa_cli" trans="/etc/init.d/wpa_cli"
+    10 allow path="/etc/init.d/wpa_supplicant" trans="/etc/init.d/wpa_supplicant"
+    10 allow path="/etc/init.d/agetty" trans="/etc/init.d/agetty"
+    10 allow path="/etc/init.d/seatd" trans="/etc/init.d/seatd"
+    10 allow path="/etc/init.d/capsudo" trans="/etc/init.d/capsudo"
+    10 allow path="/etc/init.d/nftables" trans="/etc/init.d/nftables"
+    10 allow path="/etc/init.d/alsa" trans="/etc/init.d/alsa"
+    10 allow path="/etc/init.d/binfmt" trans="/etc/init.d/binfmt"
+    10 allow path="/etc/init.d/bootmisc" trans="/etc/init.d/bootmisc"
+    10 allow path="/etc/init.d/cgroups" trans="/etc/init.d/cgroups"
+    10 allow path="/etc/init.d/consolefont" trans="/etc/init.d/consolefont"
+    10 allow path="/etc/init.d/devfs" trans="/etc/init.d/devfs"
+    10 allow path="/etc/init.d/dmesg" trans="/etc/init.d/dmesg"
+    10 allow path="/etc/init.d/firstboot" trans="/etc/init.d/firstboot"
+
